@@ -1,4 +1,4 @@
-// Author: <YOUR NAME>   AI-assisted: yes (Claude Code drafted, reviewed by author)
+// Author: Mustafa Alp Yılmaz   AI-assisted: yes (Claude Code drafted, reviewed by author)
 // Development MQTT broker (Aedes) with the SAME security model as mosquitto/ in docker-compose:
 //   - username/password required, anonymous clients refused
 //   - per-device accounts + topic ACL (device can only publish sensors/state/status

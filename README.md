@@ -1,7 +1,7 @@
 # Smart Greenhouse – IoT Mentoring Project 2026
 
 ESP32 greenhouse node → MQTT broker → backend (SQLite, alerts, analytics) → web dashboard, with remote pump control.
-Team: `<names>` · Scenario: smart greenhouse / plant care · Topic base: `ibu/team1/greenhouse`
+Team: Mustafa Alp Yılmaz (individual project) · Scenario: smart greenhouse / plant care · Topic base: `ibu/team1/greenhouse`
 
 ## Architecture (4 layers)
 

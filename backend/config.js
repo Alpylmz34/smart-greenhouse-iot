@@ -1,4 +1,4 @@
-// Author: <YOUR NAME>   AI-assisted: yes (Claude Code drafted, reviewed by author)
+// Author: Mustafa Alp Yılmaz   AI-assisted: yes (Claude Code drafted, reviewed by author)
 // Shared settings. Change thresholds and topics HERE (the mentor may ask you to do it live).
 
 import { fileURLToPath } from 'node:url';

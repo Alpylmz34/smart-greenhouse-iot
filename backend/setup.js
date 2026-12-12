@@ -1,4 +1,4 @@
-// Author: <YOUR NAME>   AI-assisted: yes (Claude Code drafted, reviewed by author)
+// Author: Mustafa Alp Yılmaz   AI-assisted: yes (Claude Code drafted, reviewed by author)
 // Creates ../.env with RANDOM broker passwords (no default passwords - requirement 9).
 // .env is git-ignored. Run once: npm run setup
 import { existsSync, writeFileSync } from 'node:fs';

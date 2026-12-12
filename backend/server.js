@@ -1,4 +1,4 @@
-// Author: <YOUR NAME>   AI-assisted: yes (Claude Code drafted, reviewed by author)
+// Author: Mustafa Alp Yılmaz   AI-assisted: yes (Claude Code drafted, reviewed by author)
 // Backend = data platform + application layer:
 //   MQTT subscriber -> SQLite (timestamped) -> alert engine -> REST/SSE API -> dashboard
 import http from 'node:http';

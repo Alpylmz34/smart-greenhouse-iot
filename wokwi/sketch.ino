@@ -1,4 +1,4 @@
-// Author: <YOUR NAME>   AI-assisted: yes (Claude Code drafted; I must read, test on the device and adapt it)
+// Author: Mustafa Alp Yılmaz   AI-assisted: yes (Claude Code drafted; I must read, test on the device and adapt it)
 //
 // Smart Greenhouse node - ESP32
 // Libraries (Arduino Library Manager): "PubSubClient" (Nick O'Leary), "DHT sensor library" (Adafruit)

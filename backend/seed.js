@@ -1,4 +1,4 @@
-// Author: <YOUR NAME>   AI-assisted: yes (Claude Code drafted, reviewed by author)
+// Author: Mustafa Alp Yılmaz   AI-assisted: yes (Claude Code drafted, reviewed by author)
 // DEMO ONLY: back-fills the last 24 h of synthetic readings so the dashboard shows a full
 // history immediately. Say so in the report - real data comes from the simulator/ESP32.
 import { mkdirSync } from 'node:fs';

@@ -1,4 +1,4 @@
-// Author: <YOUR NAME>   AI-assisted: yes (Claude Code drafted, reviewed by author)
+// Author: Mustafa Alp Yılmaz   AI-assisted: yes (Claude Code drafted, reviewed by author)
 // Virtual ESP32 greenhouse node: same MQTT contract and behaviour as firmware/greenhouse.ino,
 // so the whole system can run end to end without hardware (the brief allows simulators if
 // sensor values are realistic - here: daily cycle + noise + soil drying/watering dynamics).

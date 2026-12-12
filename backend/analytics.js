@@ -1,4 +1,4 @@
-// Author: <YOUR NAME>   AI-assisted: yes (Claude Code drafted, reviewed by author)
+// Author: Mustafa Alp Yılmaz   AI-assisted: yes (Claude Code drafted, reviewed by author)
 // Extension (L9/L10): simple, explainable analytics - no heavy ML library.
 //  1. anomaly detection: z-score of the newest value against the recent window
 //  2. trend: least-squares slope (units per hour) over the recent window

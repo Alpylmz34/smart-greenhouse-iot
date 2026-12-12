@@ -1,4 +1,4 @@
-// Author: <YOUR NAME>   AI-assisted: yes (Claude Code drafted, reviewed by author)
+// Author: Mustafa Alp Yılmaz   AI-assisted: yes (Claude Code drafted, reviewed by author)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { zScore, slopePerHour, minutesUntil } from './analytics.js';
