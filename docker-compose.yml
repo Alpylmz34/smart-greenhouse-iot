@@ -1,0 +1,13 @@
+# Production-style broker: Mosquitto with password file + ACL (same rules as backend/broker.js).
+# Setup:  see README "Mosquitto (Docker)". The passwd file is generated, never committed.
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl:ro
+      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+      - mosquitto-data:/mosquitto/data
+volumes:
+  mosquitto-data:

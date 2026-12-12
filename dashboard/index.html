@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- Author: <YOUR NAME>   AI-assisted: yes (Claude Code drafted, reviewed by author) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Greenhouse</title>
+<style>
+  :root { --bg:#f4f6f3; --card:#fff; --ink:#1d2a22; --mute:#6b786f; --line:#e1e6e0; --ok:#2e7d4f; --bad:#c0392b; --warn:#d68910; --acc:#2e7d4f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141a16; --card:#1c2420; --ink:#e8efe9; --mute:#93a199; --line:#2c3730; --ok:#52b788; --bad:#ef6a5b; --warn:#e5a93a; --acc:#52b788; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.4 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--line); background:var(--card); }
+  h1 { font-size:18px; margin:0; flex:1; }
+  .pill { padding:3px 10px; border-radius:99px; font-size:12px; border:1px solid var(--line); color:var(--mute); }
+  .pill.on { color:var(--ok); border-color:var(--ok); } .pill.off { color:var(--bad); border-color:var(--bad); }
+  main { max-width:1100px; margin:0 auto; padding:16px; display:grid; gap:14px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  .card h2 { margin:0 0 4px; font-size:13px; font-weight:600; color:var(--mute); text-transform:uppercase; letter-spacing:.04em; }
+  .val { font-size:32px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .val small { font-size:15px; color:var(--mute); font-weight:400; }
+  .val.bad { color:var(--bad); }
+  .stats { display:flex; gap:14px; font-size:12px; color:var(--mute); margin:2px 0 8px; font-variant-numeric:tabular-nums; }
+  canvas { width:100%; height:110px; display:block; }
+  button { font:inherit; padding:8px 16px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  button:hover { border-color:var(--acc); } button.active { background:var(--acc); color:#fff; border-color:var(--acc); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  ul { list-style:none; margin:0; padding:0; max-height:220px; overflow:auto; }
+  li { padding:6px 0; border-bottom:1px solid var(--line); font-size:13px; } li time { color:var(--mute); margin-right:8px; }
+  .note { font-size:12px; color:var(--mute); margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌱 Smart Greenhouse</h1>
+  <span class="pill" id="dev">device: …</span>
+  <span class="pill" id="live">live: …</span>
+</header>
+<main>
+  <section class="grid" id="sensors"></section>
+  <section class="grid">
+    <div class="card">
+      <h2>Water pump (remote control)</h2>
+      <div class="val" id="pumpState">–</div>
+      <div class="note" id="pumpMode"></div>
+      <div class="row" style="margin-top:10px">
+        <button data-cmd="ON">Pump ON</button><button data-cmd="OFF">Pump OFF</button><button data-cmd="AUTO">AUTO (edge rule)</button>
+      </div>
+      <div class="note">Commands go through MQTT topic <code>…/pump/set</code>; state is a retained message.</div>
+    </div>
+    <div class="card"><h2>Analytics</h2><div id="analytics" class="note" style="font-size:14px;color:var(--ink)">…</div></div>
+    <div class="card"><h2>Alerts</h2><ul id="alerts"></ul></div>
+  </section>
+</main>
+<script>
+const SENSORS = [['temperature','Temperature'],['humidity','Humidity'],['soil','Soil moisture'],['light','Light']];
+const $ = (id) => document.getElementById(id);
+let units = {}, thresholds = {}, hist = {};
+
+// build cards
+$('sensors').innerHTML = SENSORS.map(([k, n]) => `
+  <div class="card"><h2>${n}</h2>
+    <div class="val" id="v-${k}">–</div>
+    <div class="stats" id="s-${k}">24 h: min – · max – · avg –</div>
+    <canvas id="c-${k}" width="480" height="220"></canvas></div>`).join('');
+
+const fmt = (x) => (x === null || x === undefined ? '–' : Number(x).toFixed(1));
+const clock = (ts) => new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+function setValue(k, v) {
+  const el = $('v-' + k), t = thresholds[k] || {};
+  el.innerHTML = `${fmt(v)}<small> ${units[k] || ''}</small>`;
+  el.classList.toggle('bad', (t.max !== undefined && v > t.max) || (t.min !== undefined && v < t.min));
+}
+function setPump(p) {
+  $('pumpState').textContent = p.state;
+  $('pumpMode').textContent = 'mode: ' + p.mode;
+  document.querySelectorAll('button[data-cmd]').forEach((b) => b.classList.toggle('active', b.dataset.cmd === p.mode));
+}
+function addAlert(a, top = true) {
+  const li = document.createElement('li');
+  li.innerHTML = `<time>${new Date(a.ts).toLocaleString()}</time>`;
+  li.append(document.createTextNode(a.message));      // textContent: never inject message as HTML
+  top ? $('alerts').prepend(li) : $('alerts').append(li);
+}
+function setDevice(s) { const e = $('dev'); e.textContent = 'device: ' + s; e.className = 'pill ' + (s === 'online' ? 'on' : s === 'offline' ? 'off' : ''); }
+
+function draw(k) {
+  const c = $('c-' + k), g = c.getContext('2d'), pts = hist[k] || [];
+  const css = getComputedStyle(document.documentElement);
+  g.clearRect(0, 0, c.width, c.height);
+  if (pts.length < 2) return;
+  const t0 = Date.now() - 24 * 3600e3, t1 = Date.now();
+  let lo = Math.min(...pts.map((p) => p.v)), hi = Math.max(...pts.map((p) => p.v));
+  const t = thresholds[k] || {};
+  if (t.min !== undefined) lo = Math.min(lo, t.min); if (t.max !== undefined) hi = Math.max(hi, t.max);
+  const pad = (hi - lo || 1) * 0.1; lo -= pad; hi += pad;
+  const X = (ts) => ((ts - t0) / (t1 - t0)) * c.width, Y = (v) => c.height - 16 - ((v - lo) / (hi - lo)) * (c.height - 24);
+  g.strokeStyle = css.getPropertyValue('--line'); g.fillStyle = css.getPropertyValue('--mute'); g.font = '16px system-ui';
+  g.lineWidth = 1; g.setLineDash([]);
+  for (let i = 0; i <= 4; i++) { const y = 8 + (i * (c.height - 24)) / 4; g.beginPath(); g.moveTo(0, y); g.lineTo(c.width, y); g.stroke(); }
+  g.fillText('-24h', 2, c.height - 2); g.fillText('now', c.width - 36, c.height - 2);
+  g.setLineDash([6, 5]); g.strokeStyle = css.getPropertyValue('--warn');
+  for (const lim of [t.min, t.max]) if (lim !== undefined) { g.beginPath(); g.moveTo(0, Y(lim)); g.lineTo(c.width, Y(lim)); g.stroke(); }
+  g.setLineDash([]); g.strokeStyle = css.getPropertyValue('--acc'); g.lineWidth = 2.5; g.beginPath();
+  pts.forEach((p, i) => (i ? g.lineTo(X(p.t), Y(p.v)) : g.moveTo(X(p.t), Y(p.v)))); g.stroke();
+}
+
+async function api(path, opt) { const r = await fetch(path, opt); if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); }
+
+async function refreshHistory() {
+  const [stats, an] = await Promise.all([api('/api/stats'), api('/api/analytics')]);
+  for (const [k] of SENSORS) {
+    const s = stats[k];
+    $('s-' + k).textContent = s.n ? `24 h: min ${fmt(s.min)} · max ${fmt(s.max)} · avg ${fmt(s.avg)}  (${s.n} samples)` : '24 h: no data yet';
+    hist[k] = await api('/api/history?hours=24&sensor=' + k); draw(k);
+  }
+  const f = an.soilForecast?.minutesUntilDry, ss = an.soil.slopePerHour;
+  $('analytics').innerHTML =
+    `Soil trend (last 30 min): <b>${ss === null ? 'n/a' : fmt(ss) + ' %/h'}</b><br>` +
+    (f ? `Forecast: soil reaches the dry limit in about <b>${f} min</b>.` : 'Forecast: soil is not heading to the dry limit.') +
+    `<br>Temperature trend: <b>${an.temperature.slopePerHour === null ? 'n/a' : fmt(an.temperature.slopePerHour) + ' °C/h'}</b>`;
+}
+
+async function init() {
+  const st = await api('/api/state');
+  units = st.units; thresholds = st.thresholds;
+  for (const [k, r] of Object.entries(st.latest)) setValue(k, r.v);
+  setPump(st.pump); setDevice(st.deviceStatus);
+  $('alerts').innerHTML = ''; st.alerts.forEach((a) => addAlert(a, false));
+  await refreshHistory();
+}
+
+document.querySelectorAll('button[data-cmd]').forEach((b) => b.onclick = async () => {
+  try { await api('/api/pump', { method: 'POST', body: JSON.stringify({ cmd: b.dataset.cmd }) }); }
+  catch (e) { alert('Command failed: ' + e.message); }
+});
+
+function connectStream() {
+  const es = new EventSource('/api/stream');
+  es.onopen = () => { $('live').textContent = 'live: connected'; $('live').className = 'pill on'; };
+  es.onerror = () => { $('live').textContent = 'live: reconnecting'; $('live').className = 'pill off'; };
+  es.onmessage = (m) => {
+    const { type, data } = JSON.parse(m.data);
+    if (type === 'reading') setValue(data.sensor, data.v);
+    else if (type === 'pump') setPump(data);
+    else if (type === 'status') setDevice(data);
+    else if (type === 'alert') addAlert(data);
+  };
+}
+init().then(connectStream).catch((e) => { document.body.insertAdjacentText('afterbegin', 'Backend not reachable: ' + e.message); });
+setInterval(() => refreshHistory().catch(() => {}), 60000);
+</script>
+</body>
+</html>

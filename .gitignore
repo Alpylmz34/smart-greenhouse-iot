@@ -1,0 +1,7 @@
+node_modules/
+.env
+backend/data/
+mosquitto/passwd
+firmware/greenhouse/secrets.h
+*.log
+.env.*

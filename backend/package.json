@@ -1,0 +1,19 @@
+{
+  "name": "greenhouse-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "setup": "node setup.js",
+    "broker": "node --env-file=../.env broker.js",
+    "server": "node --env-file=../.env --disable-warning=ExperimentalWarning server.js",
+    "simulator": "node --env-file=../.env simulator.js",
+    "seed": "node --env-file=../.env --disable-warning=ExperimentalWarning seed.js",
+    "test": "node --disable-warning=ExperimentalWarning --test"
+  },
+  "dependencies": {
+    "aedes": "^0.51.3",
+    "mqtt": "^5.10.0"
+  }
+}

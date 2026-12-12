@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "author": "greenhouse team",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht", "top": -90, "left": 150, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "soil", "top": 130, "left": 250, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "ldr", "top": 230, "left": 250, "attrs": {} },
+    { "type": "wokwi-relay-module", "id": "relay", "top": 330, "left": 0, "attrs": {} }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "dht:VCC", "esp:3V3", "red", [] ],
+    [ "dht:GND", "esp:GND.1", "black", [] ],
+    [ "dht:SDA", "esp:15", "green", [] ],
+    [ "soil:VCC", "esp:3V3", "red", [] ],
+    [ "soil:GND", "esp:GND.1", "black", [] ],
+    [ "soil:SIG", "esp:34", "orange", [] ],
+    [ "ldr:VCC", "esp:3V3", "red", [] ],
+    [ "ldr:GND", "esp:GND.1", "black", [] ],
+    [ "ldr:SIG", "esp:35", "blue", [] ],
+    [ "relay:VCC", "esp:5V", "red", [] ],
+    [ "relay:GND", "esp:GND.2", "black", [] ],
+    [ "relay:IN", "esp:26", "purple", [] ]
+  ],
+  "dependencies": {}
+}

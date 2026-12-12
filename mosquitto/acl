@@ -1,0 +1,9 @@
+# Per-device least privilege (matches backend/broker.js)
+user backend
+topic readwrite ibu/team1/greenhouse/#
+
+user esp32-greenhouse-1
+topic write ibu/team1/greenhouse/sensors/#
+topic write ibu/team1/greenhouse/pump/state
+topic write ibu/team1/greenhouse/status
+topic read  ibu/team1/greenhouse/pump/set
