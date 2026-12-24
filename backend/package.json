@@ -10,6 +10,7 @@
     "server": "node --env-file=../.env --disable-warning=ExperimentalWarning server.js",
     "simulator": "node --env-file=../.env simulator.js",
     "seed": "node --env-file=../.env --disable-warning=ExperimentalWarning seed.js",
+    "check": "node --env-file=../.env broker-check.js",
     "test": "node --disable-warning=ExperimentalWarning --test"
   },
   "dependencies": {

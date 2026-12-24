@@ -5,10 +5,10 @@
 | # | Section | Facts / where to look | What YOU must add |
 |---|---|---|---|
 | 1 | Problem and scenario | Smart greenhouse: plants need soil moisture, temperature, humidity, light; watering is forgotten or wasteful | Who the user is, why it matters; why it is IoT and not just a WSN or M2M link (L1) |
-| 2 | Architecture diagram | 4 layers in `README.md`; components: sensors, ESP32, Wi-Fi, broker, backend, SQLite, dashboard | Draw the diagram yourself (draw.io); name every component (L2) |
+| 2 | Architecture diagram | 4 layers in `README.md`; components: sensors, ESP32, Wi-Fi, broker, backend, SQLite, dashboard | Start from `docs/ARCHITECTURE.md`, check and redraw it; name every component (L2) |
 | 3 | Hardware and wiring | `docs/WIRING.md`: DHT22 (digital), soil + LDR (analog ADC1), relay (digital out) | Real parts list with prices, wiring picture/Wokwi screenshot (L5) |
 | 4 | Connectivity choice | Wi-Fi chosen | Compare with BLE and LoRa (and Zigbee/NB-IoT) on range, data rate, power, topology (L3) |
-| 5 | MQTT design | Topic tree, QoS and payloads in `README.md`; wildcard `sensors/#`; retained `pump/state`; Last Will `status` | Explain why QoS 0 for sensors and QoS 1 for commands; short MQTT vs CoAP/HTTP comparison (L4) |
+| 5 | MQTT design | Topic tree, QoS and payloads in `README.md`; wildcard `sensors/#`; retained `pump/state`; Last Will `status` | Explain why QoS 0 for sensors, QoS 1 for commands, and why ESP32 state messages are QoS 0 (library limit); short MQTT vs CoAP/HTTP comparison (L4) |
 | 6 | Platform and storage | Node.js + Mosquitto/Aedes + SQLite | Justify with free tier, pricing, features, experience; relational vs time-series (InfluxDB) (L6, L9) |
 | 7 | Edge vs cloud | Edge: `edgeRule()` (<30 % on, >60 % off), offline buffer 120 samples. Cloud: storage, alerts, analytics, dashboard | What still works with no internet (pump rule, buffering) (L8) |
 | 8 | Security | `docs/THREATS.md`, random passwords, per-device ACL, git-ignored secrets | Rewrite the threat list in your words; say plain MQTT is a known gap (L7) |
@@ -24,4 +24,5 @@
 - Remote pump command `ON`/`AUTO` through `pump/set`; retained `pump/state` returned to the backend.
 - Wi-Fi blackout (simulator): 44 readings buffered and replayed; edge rule kept switching the pump.
 - Firmware in Wokwi (ESP32): compiled, connected to Wi-Fi and a public MQTT broker, readings arrived with NTP timestamps, `pump/set` ON/AUTO worked, soil = 0 % switched the pump on, backend raised "soil too low".
-- Not yet tested: real ESP32 + real sensors; Mosquitto in Docker; Telegram alerts; MQTT over TLS.
+- Mosquitto 2 in Docker and the dev broker (`npm run check`, 24 Dec): anonymous and wrong password refused, device cannot write `pump/set`.
+- Not yet tested: real ESP32 + real sensors; offline buffering on the firmware; Telegram alerts; MQTT over TLS.

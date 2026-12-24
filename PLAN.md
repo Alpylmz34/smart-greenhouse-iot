@@ -34,10 +34,10 @@ ibu/team1/greenhouse/sensors/humidity      QoS0
 ibu/team1/greenhouse/sensors/soil          QoS0
 ibu/team1/greenhouse/sensors/light         QoS0
 ibu/team1/greenhouse/pump/set              QoS1  "ON" | "OFF" | "AUTO"   (komut)
-ibu/team1/greenhouse/pump/state            QoS1 RETAINED  {"state":"ON","mode":"AUTO"}
-ibu/team1/greenhouse/status                QoS1 RETAINED  "online" / "offline" (LWT)
+ibu/team1/greenhouse/pump/state            QoS0 RETAINED  {"state":"ON","mode":"AUTO"}
+ibu/team1/greenhouse/status                QoS0/1 RETAINED "online" (QoS0) / "offline" (LWT, QoS1)
 ```
-Wildcard: backend `ibu/team1/greenhouse/sensors/#`. Sensör verisi periyodik olduğu için QoS0 yeterli; komut ve durum kaybolmamalı → QoS1.
+Wildcard: backend `ibu/team1/greenhouse/sensors/#`. Sensör verisi periyodik olduğu için QoS0 yeterli; komut kaybolmamalı → QoS1. ESP32 kütüphanesi (PubSubClient) yalnızca QoS0 ile yayın yapabildiği için durum mesajları QoS0 + retained.
 
 ## 4. Zorunlu 9 özellik → nerede?
 

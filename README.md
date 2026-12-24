@@ -24,6 +24,7 @@ npm run server       # terminal 2: backend + dashboard on http://localhost:3000
 npm run simulator    # terminal 3: virtual ESP32
 npm run seed         # optional, DEMO ONLY: back-fill 24 h of synthetic history
 npm test             # unit tests for the analytics module
+npm run check        # broker security check (broker must be running)
 ```
 
 Simulator options: `SAMPLE_MS=1000`, `BLACKOUT=20:50` (lose Wi-Fi from s20 to s50: pump rule keeps working, readings are buffered and replayed), `SIM_SPIKE=0.02` (anomaly demo), `SIM_DRY=1` (soil dries faster). In PowerShell: `$env:BLACKOUT="20:50"; npm run simulator`.
@@ -52,11 +53,11 @@ Use the passwords from `.env`. The `acl` file mirrors the rules in `backend/brok
 |---|---|---|---|
 | `…/sensors/{temperature,humidity,soil,light}` | device→backend | 0 | `{"v":24.5,"ts":<epoch s>}` |
 | `…/pump/set` | dashboard→device | 1 | `ON` / `OFF` / `AUTO` |
-| `…/pump/state` | device→all | 1, **retained** | `{"state":"ON","mode":"AUTO"}` |
-| `…/status` | device→all | 1, retained, Last Will | `online` / `offline` |
+| `…/pump/state` | device→all | 0 (ESP32), **retained** | `{"state":"ON","mode":"AUTO"}` |
+| `…/status` | device→all | `online`: 0, Last Will `offline`: 1; retained | `online` / `offline` |
 
 Backend wildcard subscription: `ibu/team1/greenhouse/sensors/#`.
-*Why QoS 0 for sensors:* values are periodic, a lost one is replaced 5 s later; QoS 1 is used where loss matters (commands, state). *Note:* PubSubClient on the ESP32 can only **publish** at QoS 0, so buffered replay from the real firmware is QoS 0; the simulator replays at QoS 1.
+*Why QoS 0 for sensors:* values are periodic, a lost one is replaced 5 s later. *QoS 1* is used for the command `pump/set` (published and subscribed at QoS 1) and for the Last Will. *Limitation:* the ESP32 library PubSubClient can only **publish** at QoS 0, so `pump/state`, `online` and the buffered replay from the real firmware are QoS 0; the retained flag still gives new subscribers the last state. The Node simulator publishes these at QoS 1.
 
 ## Requirement map
 
