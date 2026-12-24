@@ -10,4 +10,3 @@ The last column lists only what I did myself.
 | 24 Dec 2026 | Claude Code | Fix the missing things | QoS statements corrected, broker security check (`npm run check`, run by the AI on Aedes and Mosquitto), architecture diagram, screenshot | Not changed or checked by me |
 | 24 Dec 2026 | Claude Code | Write the report and slides for me (lecturer gave permission, per the student) | Report, slides, reflection draft; alert test run by the AI | Not changed or checked by me |
 
-Remember: every file header has an `Author` / `AI-assisted` line – put your real name. Rewrite the report, reflection and slides in your own words.
